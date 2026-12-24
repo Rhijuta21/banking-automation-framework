@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/pages';
 import { randomCustomer } from '../test-data/customerFactory';
+import { getAccountBalance, getTransactionCount } from '../../database-validation/db';
 
 /**
  * Workflow 3 -- Failed-Transaction Reversal (no duplicate debit).
@@ -27,6 +28,8 @@ test.describe('Workflow 3: Failed-Transaction Reversal', () => {
     await accountOverviewPage.open();
     const accountId = (await accountOverviewPage.getAccountIds())[0];
     const balanceBefore = await accountOverviewPage.getBalanceText();
+    const dbBalanceBefore = await getAccountBalance(accountId);
+    const dbTransactionCountBefore = await getTransactionCount(accountId);
 
     await transferPage.open();
     await transferPage.submitTransferToNonexistentAccount('50', accountId, '999999999');
@@ -40,6 +43,12 @@ test.describe('Workflow 3: Failed-Transaction Reversal', () => {
     await accountOverviewPage.open();
     const balanceAfter = await accountOverviewPage.getBalanceText();
     expect(balanceAfter).toBe(balanceBefore);
+
+    // Ground truth behind the UI reading: the UI only ever shows what's in
+    // the DB, so this additionally rules out any Debit row having been
+    // inserted and silently excluded from the overview's balance rendering.
+    expect(await getAccountBalance(accountId)).toBe(dbBalanceBefore);
+    expect(await getTransactionCount(accountId)).toBe(dbTransactionCountBefore);
   });
 
   test('the account remains fully usable for a real transfer after a failed attempt', async ({

@@ -1,6 +1,7 @@
 package com.qa.banking.tests;
 
 import com.qa.banking.base.BaseTest;
+import com.qa.banking.db.DbHelper;
 import com.qa.banking.pages.AccountOverviewPage;
 import com.qa.banking.pages.OpenAccountPage;
 import com.qa.banking.pages.RegistrationPage;
@@ -38,6 +39,8 @@ public class Workflow3_FailedTransactionReversalTest extends BaseTest {
         overviewPage.open();
         String accountId = overviewPage.getAccountIds().get(0);
         String balanceBefore = overviewPage.getBalanceText();
+        double dbBalanceBefore = DbHelper.getAccountBalance(accountId);
+        int dbTransactionCountBefore = DbHelper.getTransactionCount(accountId);
 
         TransferPage transferPage = new TransferPage(driver());
         transferPage.open();
@@ -48,6 +51,11 @@ public class Workflow3_FailedTransactionReversalTest extends BaseTest {
         overviewPage.open();
         String balanceAfter = overviewPage.getBalanceText();
         Assert.assertEquals(balanceAfter, balanceBefore, "Source account must not be debited by a failed transfer");
+
+        // Ground truth behind the UI reading: rules out a Debit row having
+        // been inserted and silently excluded from the overview's rendering.
+        Assert.assertEquals(DbHelper.getAccountBalance(accountId), dbBalanceBefore);
+        Assert.assertEquals(DbHelper.getTransactionCount(accountId), dbTransactionCountBefore);
     }
 
     @Test(description = "The account remains fully usable for a real transfer after a failed attempt")

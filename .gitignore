@@ -11,11 +11,14 @@ playwright-typescript/allure-results/
 playwright-typescript/allure-report/
 playwright-typescript/.playwright-mcp/
 
-# API tests (future)
+# API tests
 api-tests/node_modules/
 api-tests/test-results/
 api-tests/playwright-report/
 api-tests/allure-results/
+
+# Database validation (compiled artifact, not source)
+database-validation/SqlRunner.class
 
 # AI agentic testing (future)
 ai-agentic-testing/node_modules/
