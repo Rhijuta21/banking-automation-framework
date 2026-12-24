@@ -1,5 +1,8 @@
 # Banking Automation Framework
 
+[![PR Checks](https://github.com/Rhijuta21/banking-automation-framework/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/Rhijuta21/banking-automation-framework/actions/workflows/pr-checks.yml)
+[![E2E Tests](https://github.com/Rhijuta21/banking-automation-framework/actions/workflows/e2e-tests.yml/badge.svg)](https://github.com/Rhijuta21/banking-automation-framework/actions/workflows/e2e-tests.yml)
+[![Nightly Regression](https://github.com/Rhijuta21/banking-automation-framework/actions/workflows/nightly-regression.yml/badge.svg)](https://github.com/Rhijuta21/banking-automation-framework/actions/workflows/nightly-regression.yml)
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Selenium](https://img.shields.io/badge/Selenium-4-43B02A)
 ![Playwright](https://img.shields.io/badge/Playwright-1.49-2EAD33)
