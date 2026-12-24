@@ -1,14 +1,23 @@
 name: Set up ParaBank
 description: >
-  Builds and starts the ParaBank container and waits for it to report
-  healthy. Shared by all CI workflows so the boot sequence is defined
-  exactly once. `docker compose up -d --wait` blocks until the compose
-  file's own HEALTHCHECK (a curl against the real index page) passes,
-  rather than a fixed sleep or a duplicated polling script.
+  Clones ParaBank's upstream source (never vendored into this repo --
+  see docker/.gitignore and the README's copyright section), then builds
+  and starts the container and waits for it to report healthy. Shared by
+  all CI workflows so the boot sequence is defined exactly once.
+  `docker compose up -d --wait` blocks until the compose file's own
+  HEALTHCHECK (a curl against the real index page) passes, rather than a
+  fixed sleep or a duplicated polling script.
 
 runs:
   using: composite
   steps:
+    - name: Fetch ParaBank's upstream source (Apache-2.0, never vendored into this repo)
+      shell: bash
+      run: |
+        if [ ! -d docker/parabank/source/.git ]; then
+          git clone --depth 1 https://github.com/parasoft/parabank.git docker/parabank/source
+        fi
+
     - name: Build and start ParaBank
       shell: bash
       # The image build itself runs a full Maven compile of ParaBank from
