@@ -1,0 +1,40 @@
+# Selenium Java
+selenium-java/target/
+selenium-java/allure-results/
+selenium-java/allure-report/
+
+# Playwright TypeScript
+playwright-typescript/node_modules/
+playwright-typescript/test-results/
+playwright-typescript/playwright-report/
+playwright-typescript/allure-results/
+playwright-typescript/allure-report/
+playwright-typescript/.playwright-mcp/
+
+# API tests (future)
+api-tests/node_modules/
+api-tests/test-results/
+api-tests/playwright-report/
+api-tests/allure-results/
+
+# AI agentic testing (future)
+ai-agentic-testing/node_modules/
+ai-agentic-testing/reports/*
+!ai-agentic-testing/reports/.gitkeep
+ai-agentic-testing/playwright-report/
+ai-agentic-testing/test-results/
+
+# Secrets
+.env
+*.env
+.git-commit-msg.txt
+
+# ParaBank source clone used only for the Phase-1 Docker build spike
+docker/parabank/source/
+docker/parabank/build-log.txt
+docker/parabank/compose-build-log.txt
+
+# Misc
+*.log
+*-log.txt
+*-log2.txt

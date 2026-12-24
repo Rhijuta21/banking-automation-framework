@@ -1,0 +1,27 @@
+name: banking-automation-framework
+
+# ParaBank ships with its own embedded HSQLDB (started inside the Tomcat
+# process itself, see parabank/Dockerfile build spike) -- there is no
+# separate database service to run. HSQLDB data lives inside the container's
+# filesystem and resets whenever the container is recreated, which is the
+# desired behavior for a repeatable test environment (fresh seed data per run).
+services:
+  parabank:
+    build:
+      context: ./parabank
+      dockerfile: Dockerfile
+    image: parabank-qa:latest
+    container_name: banking-qa-parabank
+    ports:
+      # Host port 8080 is already taken by the sibling ecommerce project's
+      # bagisto-app container -- 8081 avoids collisions when both projects'
+      # stacks run on the same machine.
+      - "8081:8080"   # web app + REST/SOAP services
+      - "9001:9001"   # HSQLDB (exposed for direct DB validation from host/CI)
+      - "61616:61616" # ActiveMQ (used internally by ParaBank's JMS features)
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/parabank/index.htm"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
