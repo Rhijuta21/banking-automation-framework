@@ -75,6 +75,18 @@ jobs:
             selenium-java/target/surefire-reports/
           retention-days: 14
 
+      - name: Dump ParaBank container logs
+        if: always()
+        run: docker compose -f docker/docker-compose.yml logs > parabank-container.log
+
+      - name: Upload ParaBank container logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parabank-container-log
+          path: parabank-container.log
+          retention-days: 14
+
       - name: Tear down ParaBank
         if: always()
         run: docker compose -f docker/docker-compose.yml down -v
