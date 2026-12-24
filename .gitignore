@@ -41,3 +41,4 @@ docker/parabank/compose-build-log.txt
 *.log
 *-log.txt
 *-log2.txt
+node_modules/

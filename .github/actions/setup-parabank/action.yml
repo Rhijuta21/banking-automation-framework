@@ -1,0 +1,18 @@
+name: Set up ParaBank
+description: >
+  Builds and starts the ParaBank container and waits for it to report
+  healthy. Shared by all CI workflows so the boot sequence is defined
+  exactly once. `docker compose up -d --wait` blocks until the compose
+  file's own HEALTHCHECK (a curl against the real index page) passes,
+  rather than a fixed sleep or a duplicated polling script.
+
+runs:
+  using: composite
+  steps:
+    - name: Build and start ParaBank
+      shell: bash
+      # The image build itself runs a full Maven compile of ParaBank from
+      # source (see docker/parabank/Dockerfile) -- this is the slowest step
+      # in any of these workflows, by design: there is no faster path,
+      # since ParaBank's own Dockerfile doesn't publish a prebuilt image.
+      run: docker compose -f docker/docker-compose.yml up -d --build --wait --wait-timeout 300
