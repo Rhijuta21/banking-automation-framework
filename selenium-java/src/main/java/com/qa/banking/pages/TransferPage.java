@@ -40,6 +40,38 @@ public class TransferPage {
         driver.findElement(By.cssSelector("#transferForm input[type='submit']")).click();
     }
 
+    /**
+     * ParaBank's #toAccountId select only ever lists the logged-in
+     * customer's own accounts, so there is no UI control to pick a
+     * non-existent destination -- this injects the option directly,
+     * mirroring what a malicious/buggy client could still POST to the real
+     * AJAX endpoint. Confirmed live: ParaBank responds with a generic
+     * "internal error" page (no graceful validation message), but the
+     * underlying transfer is transactional -- the source account's balance
+     * is NOT debited despite the error. Real, reproducible ParaBank
+     * behavior, not a simulation.
+     */
+    public void submitTransferToNonexistentAccount(String amount, String fromAccountId, String bogusToAccountId) {
+        driver.findElement(By.id("amount")).sendKeys(amount);
+        new Select(driver.findElement(By.id("fromAccountId"))).selectByValue(fromAccountId);
+        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                "const sel = document.getElementById('toAccountId');" +
+                "const opt = document.createElement('option');" +
+                "opt.value = arguments[0]; opt.text = arguments[0];" +
+                "sel.appendChild(opt); sel.value = arguments[0];",
+                bogusToAccountId);
+        driver.findElement(By.cssSelector("#transferForm input[type='submit']")).click();
+    }
+
+    public boolean isErrorShown() {
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .until(ExpectedConditions.or(
+                        ExpectedConditions.visibilityOfElementLocated(By.id("showResult")),
+                        ExpectedConditions.visibilityOfElementLocated(By.id("showError"))));
+
+        return driver.findElement(By.id("showError")).isDisplayed();
+    }
+
     public boolean isTransferComplete() {
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .until(ExpectedConditions.or(

@@ -3,6 +3,7 @@
     <test name="Banking Workflows">
         <packages>
             <package name="com.qa.banking.tests"/>
+            <package name="com.qa.banking.finance"/>
         </packages>
     </test>
 </suite>
