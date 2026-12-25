@@ -3,6 +3,9 @@ package com.qa.banking.pages;
 import com.qa.banking.config.ConfigReader;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class LoginPage {
 
@@ -23,7 +26,19 @@ public class LoginPage {
     }
 
     public boolean isLoginError() {
-        return !driver.findElements(By.className("error")).isEmpty();
+        // Must wait, not check once -- confirmed live: this intermittently
+        // failed in CI (a genuinely slower/headless Chrome + CDP-version
+        // mismatch environment) with an instant findElements() check,
+        // the same class of bug fixed in the TypeScript LoginPage and in
+        // TransferPage.isErrorShown() here, just not yet applied to this
+        // file.
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(10))
+                    .until(d -> !d.findElements(By.className("error")).isEmpty());
+            return true;
+        } catch (org.openqa.selenium.TimeoutException e) {
+            return false;
+        }
     }
 
     public String getErrorText() {
