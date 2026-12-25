@@ -1,12 +1,10 @@
 name: Set up ParaBank
 description: >
   Clones ParaBank's upstream source (never vendored into this repo --
-  see docker/.gitignore and the README's copyright section), then builds
-  and starts the container and waits for it to report healthy. Shared by
-  all CI workflows so the boot sequence is defined exactly once.
-  `docker compose up -d --wait` blocks until the compose file's own
-  HEALTHCHECK (a curl against the real index page) passes, rather than a
-  fixed sleep or a duplicated polling script.
+  see docker/.gitignore and the README's copyright section), builds and
+  starts the container, waits for it to accept HTTP connections, then
+  explicitly triggers ParaBank's own one-time database initialization.
+  Shared by all CI workflows so the boot sequence is defined exactly once.
 
 runs:
   using: composite
@@ -24,4 +22,26 @@ runs:
       # source (see docker/parabank/Dockerfile) -- this is the slowest step
       # in any of these workflows, by design: there is no faster path,
       # since ParaBank's own Dockerfile doesn't publish a prebuilt image.
+      # `--wait` only confirms the compose healthcheck passes (Tomcat is
+      # accepting connections) -- NOT that the database schema/seed data
+      # exists yet; see the next step for that.
       run: docker compose -f docker/docker-compose.yml up -d --build --wait --wait-timeout 300
+
+    - name: Initialize ParaBank's database
+      shell: bash
+      # ParaBank does NOT create its schema/seed data automatically on
+      # boot. Confirmed by reading its own source
+      # (web/controller/IndexController.java): only a GET to index.htm
+      # checks whether the database is initialized, and if not, issues an
+      # HTTP redirect to initializeDB.htm, which is what actually runs
+      # AdminManager#initializeDB(). A plain `curl --fail` (no -L) never
+      # follows that redirect, so the compose healthcheck hitting
+      # index.htm genuinely never triggers it either -- confirmed live,
+      # this is exactly why the first real CI run failed on every
+      # registration-dependent test with "object not found: SEQUENCE"
+      # (the schema was never created), while it had always "just worked"
+      # locally purely because manual testing happened to hit index.htm
+      # in a browser (which follows redirects) before ever running the
+      # real test suite. `curl -sL` here follows the redirect
+      # deterministically, exactly once, before any test runs.
+      run: curl -sL --fail http://localhost:8081/parabank/index.htm -o /dev/null

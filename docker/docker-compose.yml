@@ -20,6 +20,12 @@ services:
       - "9001:9001"   # HSQLDB (exposed for direct DB validation from host/CI)
       - "61616:61616" # ActiveMQ (used internally by ParaBank's JMS features)
     healthcheck:
+      # Confirms Tomcat is accepting connections -- NOT that ParaBank's
+      # schema/seed-data has been initialized (see setup-parabank's own
+      # explicit initialization step for that; a DB-backed healthcheck
+      # here can't substitute for it, since ParaBank's schema-init trigger
+      # is a specific redirect chain from index.htm, not something that
+      # happens automatically on boot or on every endpoint).
       test: ["CMD", "curl", "--fail", "http://localhost:8080/parabank/index.htm"]
       interval: 5s
       timeout: 3s
