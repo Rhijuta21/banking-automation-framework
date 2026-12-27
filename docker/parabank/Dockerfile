@@ -30,4 +30,9 @@ RUN apt-get update && \
     unzip ${TOMCAT_HOME}/webapps/parabank.war -d ${TOMCAT_HOME}/webapps/parabank && \
     rm ${TOMCAT_HOME}/webapps/parabank.war
 
+# Our own UI/feature overlay on top of upstream ParaBank (tracked in this
+# repo, unlike docker/parabank/source/ which is the gitignored upstream
+# clone) -- overwrites just the JSP/CSS/JS files the redesign touches.
+COPY customizations/webapp/ ${TOMCAT_HOME}/webapps/parabank/
+
 EXPOSE 8080 61616 9001
