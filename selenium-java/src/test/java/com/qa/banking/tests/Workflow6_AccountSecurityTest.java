@@ -69,7 +69,13 @@ public class Workflow6_AccountSecurityTest extends BaseTest {
         driver().manage().deleteAllCookies();
 
         driver().get(ConfigReader.baseUrl() + "/overview.htm");
-        Assert.assertTrue(driver().findElement(By.tagName("body")).getText().contains("Customer Login"),
+        // Case-insensitive: the sidebar heading's visible text is
+        // CSS-uppercased (text-transform), which WebElement.getText()
+        // reflects since it returns rendered text, not raw DOM content --
+        // Playwright's text locator matches on the unstyled DOM text
+        // instead, which is why this only ever broke on the Selenium side.
+        Assert.assertTrue(driver().findElement(By.tagName("body")).getText().toLowerCase()
+                        .contains("customer login"),
                 "Expected the login sidebar to reappear once the session is cleared");
     }
 
